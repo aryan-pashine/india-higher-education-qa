@@ -8,7 +8,12 @@ const PRIMARY = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const FALLBACK = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
 // Tried in order when a model is busy or out of quota. The fallback gets two goes.
 const ATTEMPTS = [PRIMARY, FALLBACK, FALLBACK];
-const TIMEOUT_MS = 20_000; // a normal answer takes well under 10 seconds
+const TIMEOUT_MS = 20_000; // for the whole answer: a normal one takes well under 10 seconds
+// The first choice is often out of quota or busy, and can then hang. The backup is quick,
+// so it gets less time to start answering and, once it has failed, is left alone for a while.
+const PRIMARY_START_MS = 10_000;
+const PRIMARY_REST_MS = 10 * 60_000;
+let primaryRestsUntil = 0; // per server instance, which is enough to spare most visitors the wait
 
 const SYSTEM = `You answer questions about education in India, mainly higher education, from official documents: ${Object.values(DOCUMENTS)
   .map((d) => `${d.title} (${d.date})`)
@@ -33,6 +38,34 @@ export function hasKey(): boolean {
 function isTemporary(error: unknown): boolean {
   const status = (error as { status?: number })?.status;
   return status === undefined || status === 429 || status >= 500;
+}
+
+// Passes a stream's events on, giving up if none that counts has arrived within ms.
+// A request given up on is left to run into its own time limit.
+async function* startingWithin<T>(
+  opening: PromiseLike<AsyncIterable<T>>,
+  ms: number,
+  counts: (event: T) => boolean,
+): AsyncGenerator<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`no answer started within ${ms / 1000} seconds`)), ms);
+  });
+  try {
+    const events = (await Promise.race([opening, late]))[Symbol.asyncIterator]();
+    let begun = false;
+    for (;;) {
+      const next = await (begun ? events.next() : Promise.race([events.next(), late]));
+      if (next.done) return;
+      if (!begun && counts(next.value)) {
+        begun = true;
+        clearTimeout(timer);
+      }
+      yield next.value;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Yields the answer piece by piece. A null means: discard what you have, it is starting again.
@@ -73,10 +106,11 @@ export async function* generateAnswer(question: string, passages: Passage[]): As
 // One answer from the first model that can give it.
 async function* write(input: string): AsyncGenerator<string | null> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  for (const [attempt, model] of ATTEMPTS.entries()) {
+  const attempts = Date.now() < primaryRestsUntil ? ATTEMPTS.slice(1) : ATTEMPTS;
+  for (const [attempt, model] of attempts.entries()) {
     let started = false;
     try {
-      const stream = await ai.interactions.create(
+      const request = ai.interactions.create(
         {
           model,
           system_instruction: SYSTEM,
@@ -89,8 +123,9 @@ async function* write(input: string): AsyncGenerator<string | null> {
         // No SDK retries: they wait 30 seconds or more, and the next model is quicker.
         { maxRetries: 0, timeout: TIMEOUT_MS },
       );
+      const startWithin = model === PRIMARY ? PRIMARY_START_MS : TIMEOUT_MS;
 
-      for await (const event of stream) {
+      for await (const event of startingWithin(request, startWithin, (e) => e.event_type === "step.delta" && e.delta.type === "text")) {
         if (event.event_type === "step.delta" && event.delta.type === "text") {
           started = true;
           yield event.delta.text;
@@ -100,11 +135,13 @@ async function* write(input: string): AsyncGenerator<string | null> {
           throw new Error(`Gemini stopped with status "${event.interaction.status}"`);
         }
       }
+      if (!started) throw new Error("Gemini sent no answer text");
       return;
     } catch (error) {
-      if (attempt === ATTEMPTS.length - 1 || !isTemporary(error)) throw error;
+      if (attempt === attempts.length - 1 || !isTemporary(error)) throw error;
+      if (model === PRIMARY) primaryRestsUntil = Date.now() + PRIMARY_REST_MS;
       const reason = error instanceof Error ? error.message : "unknown error";
-      console.warn(`${model} failed (${reason}). Trying ${ATTEMPTS[attempt + 1]}.`);
+      console.warn(`${model} failed (${reason}). Trying ${attempts[attempt + 1]}.`);
       // Never splice two answers together: the caller drops the partial one.
       if (started) yield null;
     }

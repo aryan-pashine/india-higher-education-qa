@@ -34,7 +34,7 @@ Without a key the app still searches and shows the matching passages. The first 
 
 1. `scripts/ingest.ts` reads each document (`scripts/sources/`), cuts it into 7,513 citeable passages, then embeds them in pieces of about 60 words with `bge-small-en-v1.5` on your CPU. The result is `data/index.json`.
 2. `lib/retrieve.ts` picks 12 passages: 9 by meaning and 3 more by keyword (BM25). At most 4 may be AISHE table rows, 4 NIRF ranking passages, 3 Parliament answers and 3 committee report passages, or they would crowd out the rest. Each of those four keeps one slot for its best keyword match. Three kinds of question get a passage directly: one naming a policy paragraph ("para 11.9"), one asking for numbers about a named degree ("women in B.Tech") and one asking who tops a NIRF ranking.
-3. `lib/llm.ts` sends those passages to Gemini with each document's name and date. It answers only from them and cites them by number. If `gemini-3.8-flash` is busy or out of quota, `gemini-3.5-flash-lite` answers instead. If an answer comes back with no numbers, it asks once more and, if there are still none, warns the reader.
+3. `lib/llm.ts` sends those passages to Gemini with each document's name and date. It answers only from them and cites them by number. If `gemini-3.8-flash` is busy, out of quota or slow to start, `gemini-3.5-flash-lite` answers instead. If an answer comes back with no numbers, it asks once more and, if there are still none, warns the reader.
 4. `app/page.tsx` streams the answer and links each citation to its passage, and each passage to the official page or file.
 
 No vector database: 15,431 vectors, stored as one byte per number, are searched in memory.
