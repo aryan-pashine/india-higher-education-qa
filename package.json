@@ -1,0 +1,37 @@
+{
+  "name": "nep-2020-qa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Question answering over India's National Education Policy 2020 and official higher education sources, with citations",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "fetch": "tsx scripts/fetch-corpus.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "eval": "tsx scripts/eval.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/tiro-devanagari-hindi": "^6.0.1",
+    "@google/genai": "^3.12.0",
+    "@huggingface/transformers": "^4.3.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9"
+  }
+}

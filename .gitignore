@@ -1,0 +1,10 @@
+node_modules
+# downloaded source documents: see "Get the documents" in README.md
+corpus/
+.next/
+.models/
+.env
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
+.claude/
