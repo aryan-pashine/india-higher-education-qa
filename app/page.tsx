@@ -280,17 +280,23 @@ export default function Home() {
         }}
       >
         <label className="side" htmlFor="question">
-          Your question
+          {asked ? "Your question" : "Ask your question"}
         </label>
         <div>
           <div className="row">
             <div className="field">
+              <svg className="lens" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="M15 15l6 6" />
+              </svg>
               <input
                 id="question"
                 ref={input}
                 value={question}
+                placeholder={asked ? "Ask another question" : "Type your question here"}
                 maxLength={500}
                 autoComplete="off"
+                enterKeyHint="search"
                 onChange={(e) => setQuestion(e.target.value)}
               />
               {question && !busy && (

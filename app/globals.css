@@ -5,6 +5,7 @@
   --ink: oklch(21% 0.012 65);
   --ink-soft: oklch(44% 0.018 70);
   --rule: oklch(21% 0.012 65 / 0.18);
+  --field: oklch(98.6% 0.009 86);
   --red: oklch(64% 0.21 32);
   --red-deep: oklch(50% 0.175 31);
   --display: "Archivo Variable", "Arial Narrow", sans-serif;
@@ -194,35 +195,61 @@ footer.band {
   font-weight: 400;
 }
 
-/* Question */
+/* Question: one boxed bar, lighter than the page, so it reads as somewhere to type */
 .row {
   display: flex;
-  gap: 1rem;
+  border: 3px solid var(--ink);
+  background: var(--field);
+  box-shadow: 6px 6px 0 oklch(21% 0.012 65 / 0.14);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.row:focus-within {
+  border-color: var(--red-deep);
+  box-shadow: 6px 6px 0 var(--red);
 }
 
 .field {
   position: relative;
   display: flex;
+  align-items: center;
   flex: 1;
   min-width: 0;
+}
+
+/* Clicks pass through to the input underneath. */
+.lens {
+  position: absolute;
+  left: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  pointer-events: none;
 }
 
 input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
-  padding: 0.4rem 2rem 0.4rem 0;
+  padding: 0.9rem 2.75rem 0.9rem 3.25rem;
   border: 0;
-  border-bottom: 2px solid var(--ink);
   border-radius: 0;
   background: transparent;
   color: inherit;
-  font: 400 1.5rem/1.3 var(--serif);
+  font: 400 1.4rem/1.3 var(--serif);
+  text-overflow: ellipsis;
 }
 
+input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+/* The whole bar shows focus. */
 input:focus-visible {
   outline: none;
-  border-bottom-color: var(--red);
-  box-shadow: 0 2px 0 var(--red);
 }
 
 button {
@@ -237,8 +264,9 @@ button:disabled {
 }
 
 .ask {
-  min-width: 11rem;
+  min-width: 9rem;
   padding: 0.85rem 1.75rem;
+  border-left: 3px solid var(--ink);
   background: var(--red);
   font: 700 1.05rem var(--display);
   transition: background-color 0.15s, color 0.15s;
@@ -266,7 +294,7 @@ button:disabled {
 
 .clear {
   position: absolute;
-  right: 0;
+  right: 0.5rem;
   top: 0;
   bottom: 0;
   width: 2rem;
@@ -372,8 +400,26 @@ main:not(.asked) .ask-band {
   animation: shimmer 1.2s linear infinite;
 }
 
+.asked .row {
+  border-width: 2px;
+  box-shadow: none;
+}
+
+.asked .row:focus-within {
+  box-shadow: 4px 4px 0 var(--red);
+}
+
 .asked input {
-  font-size: 1.25rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  font-size: 1.2rem;
+}
+
+/* On the front page the label is a heading for the bar. */
+main:not(.asked) .ask-band .side {
+  padding-top: 0.3rem;
+  font: 800 1.75rem/1.05 var(--display);
+  font-stretch: 78%;
 }
 
 .asked .sources li {
@@ -813,6 +859,15 @@ footer p {
 
   .row {
     flex-direction: column;
+  }
+
+  .ask {
+    border-top: 3px solid var(--ink);
+    border-left: 0;
+  }
+
+  input {
+    font-size: 1.2rem;
   }
 
   /* A pinned box would take too much of a phone screen. */

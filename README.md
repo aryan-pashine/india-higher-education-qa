@@ -1,6 +1,6 @@
 # Ask about Higher Education in India
 
-**Live demo:** https://india-higher-education-qa.vercel.app (free tier, so the daily number of answers is limited)
+**Live demo:** https://aryan-higher-ed-qa.vercel.app (free tier, so the daily number of answers is limited)
 
 Question answering over India's National Education Policy 2020 and official sources on higher education. Every answer cites the document and page it came from. The policy is covered in full, schools included. Everything else is covered for higher education only.
 
