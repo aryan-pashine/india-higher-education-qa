@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/get-model.ts",
     "build": "next build",
     "start": "next start",
     "fetch": "tsx scripts/fetch-corpus.ts",
