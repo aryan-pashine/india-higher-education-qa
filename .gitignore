@@ -8,3 +8,5 @@ corpus/
 next-env.d.ts
 *.tsbuildinfo
 .claude/
+
+.vercel

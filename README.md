@@ -1,5 +1,7 @@
 # Ask about Higher Education in India
 
+**Live demo:** https://india-higher-education-qa.vercel.app (free tier, so the daily number of answers is limited)
+
 Question answering over India's National Education Policy 2020 and official sources on higher education. Every answer cites the document and page it came from. The policy is covered in full, schools included. Everything else is covered for higher education only.
 
 | Source | Dated | What is indexed | Passages |
@@ -79,17 +81,23 @@ The amendment to the credit bank regulations is a scan, so its one changed claus
 - Tables in PDF documents that are indexed lose their column layout.
 - Each document is a snapshot. Later amendments and circulars are not included.
 
-## Before putting it online
+## Hosting
 
-Free tier, as of 29 December 2026: `gemini-3.8-flash` allows 20 requests a day (from Google's own refusal message), after which `gemini-3.5-flash-lite` answers. Limits are per project and reset at midnight Pacific time. See yours at https://aistudio.google.com/rate-limit.
+The live demo runs on Vercel. To deploy your own copy:
+
+1. `vercel link`
+2. `vercel env add GEMINI_API_KEY production`
+3. `vercel deploy --prod`
+
+The build downloads the search model so the server function carries it (`next.config.ts`, `vercel.json`).
+
+Free tier, as of 29 December 2026: `gemini-3.8-flash` allows 20 requests a day (from Google's own refusal message), after which `gemini-3.5-flash-lite` answers. Limits are per project and reset at midnight Pacific time. See yours at https://aistudio.google.com/rate-limit. There is no per-visitor limit, so one visitor can use up the shared quota.
 
 Gemini API terms, checked on 28 December 2026 (https://aistudio.google.com/docs/terms):
 
 - On the free tier Google may use questions and answers to improve its products, and human reviewers may read them.
 - Apps offered to users in the European Economic Area, Switzerland or the UK must use paid services.
 - Apps must not be directed at, or likely to be used by, people under 18.
-
-Also needed: a per-visitor rate limit (one visitor can use up the shared free quota) and a hosting check that the search model runs there.
 
 ## Source
 
